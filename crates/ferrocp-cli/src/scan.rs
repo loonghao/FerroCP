@@ -276,13 +276,19 @@ pub fn scan_directory(opts: &ScanOptions) -> Result<ScanReport> {
         .expect("scan results lock poisoned")
         .drain(..)
         .collect::<Vec<_>>();
-    let total_bytes: u64 = all.iter().map(|e| e.size_bytes).fold(0u64, u64::saturating_add);
-    let total_files: u64 = all.iter().map(|e| e.file_count).fold(0u64, u64::saturating_add);
+    let total_bytes: u64 = all
+        .iter()
+        .map(|e| e.size_bytes)
+        .fold(0u64, u64::saturating_add);
+    let total_files: u64 = all
+        .iter()
+        .map(|e| e.file_count)
+        .fold(0u64, u64::saturating_add);
     let errors: u64 = root_errors + all.iter().map(|e| e.skipped_errors).sum::<u64>();
 
     let min_bytes = opts.min_size_mb.saturating_mul(1024 * 1024);
     all.retain(|e| e.size_bytes >= min_bytes);
-    all.sort_by(|a, b| b.size_bytes.cmp(&a.size_bytes));
+    all.sort_by_key(|e| std::cmp::Reverse(e.size_bytes));
     if opts.top > 0 && all.len() > opts.top {
         all.truncate(opts.top);
     }
