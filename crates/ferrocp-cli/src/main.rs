@@ -18,10 +18,12 @@ use tracing::info;
 mod display;
 mod json_output;
 mod progress;
+mod rm;
 mod scan;
 
 use display::*;
 use json_output::CopyResultJson;
+use rm::{rm_command, RmOptions};
 use scan::{scan_command, ScanOptions, DEFAULT_MAX_ENTRIES_PER_ITEM};
 
 /// FerroCP - High-performance cross-platform file copying tool
@@ -151,6 +153,26 @@ enum Commands {
     Device {
         /// Path to analyze
         path: PathBuf,
+    },
+    /// Remove files and directories in parallel (safe skip for busy/reparse entries)
+    ///
+    /// Emits `ferrocp.rm.v1` JSON with `--json` for external GC orchestrators
+    /// such as `assay gc apply`.
+    Rm {
+        /// File or directory to remove
+        path: PathBuf,
+        /// Worker threads used to delete files concurrently
+        #[arg(short, long)]
+        threads: Option<usize>,
+        /// Report what would be removed without deleting anything
+        #[arg(long)]
+        dry_run: bool,
+        /// Remove only the contents inside PATH and keep the root directory
+        #[arg(long)]
+        keep_root: bool,
+        /// Output results in `ferrocp.rm.v1` JSON format
+        #[arg(long)]
+        json: bool,
     },
     /// Scan immediate children in parallel and report size/age usage
     ///
@@ -282,6 +304,23 @@ async fn main() -> Result<()> {
         }
         Commands::Device { path } => {
             device_command(path).await?;
+        }
+        Commands::Rm {
+            path,
+            threads,
+            dry_run,
+            keep_root,
+            json,
+        } => {
+            let default_threads = num_cpus::get().clamp(1, 16);
+            rm_command(RmOptions {
+                path,
+                threads: threads.unwrap_or(default_threads),
+                dry_run,
+                keep_root,
+                json,
+            })
+            .await?;
         }
         Commands::Scan {
             path,
