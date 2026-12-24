@@ -31,7 +31,9 @@ version = 2
 # `serde-saphyr`) changes YAML parsing behaviour, and `serde_yaml` is used to
 # emit `ferrocp` config files. That needs an explicit owner decision, so the
 # migration is tracked separately instead of being folded into this gate.
-ignore = ["RUSTSEC-2025-0141", "RUSTSEC-2024-0449"]
+# RUSTSEC-2026-0543: `chrono` is marked unmaintained upstream with no patched
+# release available. Tracked separately for migration to `jiff` / `time`.
+ignore = ["RUSTSEC-2025-0141", "RUSTSEC-2024-0449", "RUSTSEC-2026-0543"]
 
 [licenses]
 version = 2
