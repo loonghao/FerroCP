@@ -18,9 +18,11 @@ use tracing::info;
 mod display;
 mod json_output;
 mod progress;
+mod scan;
 
 use display::*;
 use json_output::CopyResultJson;
+use scan::{scan_command, ScanOptions, DEFAULT_MAX_ENTRIES_PER_ITEM};
 
 /// FerroCP - High-performance cross-platform file copying tool
 #[derive(Parser)]
@@ -150,6 +152,32 @@ enum Commands {
         /// Path to analyze
         path: PathBuf,
     },
+    /// Scan immediate children in parallel and report size/age usage
+    ///
+    /// Emits human-readable output by default or `ferrocp.scan.v1` JSON with
+    /// `--json` so external GC orchestrators such as `assay gc` can consume it.
+    Scan {
+        /// Directory to scan
+        path: PathBuf,
+        /// Maximum number of ranked entries to return (0 = all)
+        #[arg(long, default_value_t = 20)]
+        top: usize,
+        /// Minimum size in MiB for reported entries
+        #[arg(long, default_value_t = 0)]
+        min_size_mb: u64,
+        /// Worker threads used to scan immediate children in parallel
+        #[arg(short, long)]
+        threads: Option<usize>,
+        /// Maximum filesystem entries visited per child (0 = unlimited)
+        #[arg(long, default_value_t = DEFAULT_MAX_ENTRIES_PER_ITEM)]
+        max_entries: u64,
+        /// Directory or file names to skip (case-insensitive, repeatable)
+        #[arg(long)]
+        skip: Vec<String>,
+        /// Output results in `ferrocp.scan.v1` JSON format
+        #[arg(long)]
+        json: bool,
+    },
     /// Show configuration
     ///
     /// Prints the effective configuration as JSON: the built-in defaults with
@@ -254,6 +282,27 @@ async fn main() -> Result<()> {
         }
         Commands::Device { path } => {
             device_command(path).await?;
+        }
+        Commands::Scan {
+            path,
+            top,
+            min_size_mb,
+            threads,
+            max_entries,
+            skip,
+            json,
+        } => {
+            let default_threads = num_cpus::get().clamp(1, 16);
+            scan_command(ScanOptions {
+                path,
+                top,
+                min_size_mb,
+                threads: threads.unwrap_or(default_threads),
+                max_entries,
+                json,
+                skip_names: skip,
+            })
+            .await?;
         }
         Commands::Config { default } => {
             config_command(default, cli.config.as_deref()).await?;
