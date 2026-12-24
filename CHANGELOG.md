@@ -10,6 +10,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Initial project structure
 - Basic repository setup
 
+## [1.1.0](https://github.com/loonghao/FerroCP/compare/v1.0.3...v1.1.0) (2026-12-24)
+
+
+### Features
+
+* **cli:** add parallel ferrocp rm command with ferrocp.rm.v1 JSON schema ([#138](https://github.com/loonghao/FerroCP/issues/138)) ([cea8756](https://github.com/loonghao/FerroCP/commit/cea875613f39e50c2971144f688e32b8cddbd5a5))
+* **cli:** add parallel ferrocp scan command (ferrocp.scan.v1) ([#136](https://github.com/loonghao/FerroCP/issues/136)) ([b7da770](https://github.com/loonghao/FerroCP/commit/b7da770e5897114135dfbf76a79b510285f7f7a3))
+
+
+### Bug Fixes
+
+* **ci,deps:** use cargo audit --deny unsound and patch zstd-safe/serde/pin-project-lite ([#137](https://github.com/loonghao/FerroCP/issues/137)) ([100c817](https://github.com/loonghao/FerroCP/commit/100c817523ce194e83c980cb97ae79cbc2eaaadf))
+* **python:** resolve server host names and release the GIL during network copy ([#132](https://github.com/loonghao/FerroCP/issues/132)) ([43b9ffd](https://github.com/loonghao/FerroCP/commit/43b9ffd0aa93333f07070ac8b74933b00d9f8d37))
+
 ## [1.0.3](https://github.com/loonghao/FerroCP/compare/v1.0.2...v1.0.3) (2026-10-14)
 
 
