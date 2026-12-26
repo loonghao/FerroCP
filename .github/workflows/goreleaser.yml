@@ -116,7 +116,7 @@ jobs:
       # Collect the Windows binary produced by the `build-windows` job, so
       # GoReleaser finds it where `.goreleaser.yml` already expects it.
       - name: Download Windows binary
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: ferrocp-windows-msvc
           path: target/x86_64-pc-windows-msvc/release
