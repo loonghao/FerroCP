@@ -33,7 +33,7 @@ serde = { workspace = true, features = ["derive"] }
 bincode = { workspace = true }
 
 # File system operations
-walkdir = { version = "2.4" }
+walkdir = { version = "3.1" }
 filetime = { workspace = true }
 
 # Utilities

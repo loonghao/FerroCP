@@ -37,7 +37,7 @@ futures = "0.3"
 async-trait = "0.1"
 
 # File system operations
-walkdir = "2.4"
+walkdir = "3.1"
 filetime = "0.2"
 memmap2 = "0.9"
 
